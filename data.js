@@ -85,7 +85,7 @@ const EX=[
 ["s4","Posture de l'enfant","etir","s","","child","","dos lom","T",0,0,"Bras loin devant, respire dans le dos."],
 ["s5","Ischios assis","etir","s","","seatfold","","isc","T",0,0,"Dos long, avance le ventre vers les cuisses."]
 ].map(a=>({id:a[0],nom:a[1],slot:a[2],type:a[3],mat:a[4],mv:a[5],prop:a[6],mus:a[7].split(" "),genre:a[8],w0:a[9],pas:a[10],tip:a[11]}));
-const XID=Object.fromEntries(EX.map(e=>[e.id,e]));
+const XID=Object.assign(Object.create(null),Object.fromEntries(EX.map(e=>[e.id,e])));
 const PRETES=[
  {id:"r-push",nom:"Pecs et triceps",cat:"m",ex:["dc","dci","ec","tp","bf"]},
  {id:"r-pull",nom:"Dos et biceps",cat:"m",ex:["tv","rb","th","fp","ch"]},

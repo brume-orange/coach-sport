@@ -11,6 +11,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Coach sport">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="preload" href="montserrat.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
@@ -35,6 +36,9 @@ i.s{font-family:var(--serif);font-weight:400;color:var(--accent)}
 #top b{font-weight:900}#sync{font-size:13px;color:var(--muted)}
 .ico{width:44px;height:44px;border-radius:50%;background:var(--surface);display:grid;place-items:center;flex:none}
 .ico svg,nav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#moi{display:flex;align-items:center;gap:9px;min-height:44px;padding:5px 15px 5px 5px;border-radius:22px;background:var(--surface);font-weight:700;font-size:14px}
+#moi i,.qc i{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--btn);color:var(--on);font-style:normal;font-weight:900;font-size:16px}
+.qg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.qc{display:grid;justify-items:center;gap:12px;padding:24px 10px;border-radius:16px;background:var(--up);font-weight:900;font-size:18px}.qc i{width:68px;height:68px;font-size:30px}
 main{max-width:760px;margin:auto;padding:4px var(--gx) calc(110px + var(--sb))}
 nav{position:fixed;inset:auto 0 0;background:#101010;border-top:1px solid var(--line);padding:6px 6px calc(6px + var(--sb));z-index:5}
 nav div{max-width:640px;margin:auto;display:grid;grid-template-columns:repeat(5,1fr)}
@@ -93,7 +97,7 @@ video{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:14px;background
 </style>
 </head>
 <body>
-<div id="top"><div><b>Mon coach <i class="s">sport</i></b><div id="sync" role="status"></div></div><button class="ico" data-a="profil" aria-label="Mon profil"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 4-7 8-7s7 2 8 7"/></svg></button></div>
+<div id="top"><div><b>Mon coach <i class="s">sport</i></b><div id="sync" role="status"></div></div><button id="moi" data-a="profil" aria-label="Profil"></button></div>
 <main id="main"></main>
 <nav aria-label="Navigation"><div id="nav"></div></nav>
 <div id="play" hidden></div>
