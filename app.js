@@ -22,7 +22,7 @@ const moi=()=>qui||"arthur",mien={get:(k,d)=>ls.get((moi()==="arthur"?"":moi()+"
 const COLS=["seances","modeles","repas","eau","aliments","poids","meta"];
 const S={};let vs=null,parEx=null,parJour=null;const frais=()=>{vs=parEx=parJour=null};/* listes triées, recalculées seulement quand les données changent */
 function charge(){for(const c of COLS)S[c]=mien.get("d."+c,{});frais()}
-charge();if(!qui&&COLS.some(c=>Object.keys(S[c]).length)){qui="arthur";ls.set("qui",qui)}
+charge();if(!qui&&(mien.get("run",null)||COLS.some(c=>Object.keys(S[c]).length))){qui="arthur";ls.set("qui",qui)}
 let queue=ls.get("queue",[]).map(({busy,...q})=>q),db=null,busy=false,retry;
 function sync(t){if(WEB){$("#sync").textContent="Données gardées sur cet appareil";return}$("#sync").textContent=t??(queue.length?(db?"Enregistrement…":"Gardé sur cet appareil"):db?"Données sauvegardées":"")}
 function put(c,id,v){if(v)S[c][id]=v;else delete S[c][id];frais();if(!mien.set("d."+c,S[c])&&WEB)toast("Mémoire pleine : exporte tes données depuis ton profil.");if(WEB)return;queue=queue.filter(q=>q.busy||q.c!==c||q.id!==id||(q.u||"arthur")!==moi());queue.push({c,id,v:v||null,u:moi()});ls.set("queue",queue);flush()}
@@ -89,7 +89,7 @@ progres(){const ss=seances(),t=iso(),lun=plus(t,-((jour(t).getDay()+6)%7)),sem=[
  const mus={};ss.filter(s=>ecart(s.date,t)<7).forEach(s=>s.exos.forEach(x=>XID[x.id]?.mus.forEach((m,i)=>mus[m]=(mus[m]||0)+x.sets.length*(i?.5:1))));const mm=Math.max(10,...Object.values(mus));
  const faits=[...new Set(ss.flatMap(s=>s.exos.filter(x=>x.sets.length&&XID[x.id]).map(x=>x.id)))];if(!faits.includes(suivi))suivi=faits.find(i=>"LI".includes(XID[i].genre))||faits[0]||"";
  const pt=suivi?[...hist(suivi)].reverse().map(h=>({x:h.date,y:Math.max(...h.sets.map(s=>XID[suivi].genre==="R"||XID[suivi].genre==="T"?s.r:rm(s)))})):[],chg=suivi&&"LI".includes(XID[suivi].genre);
- return`<h1>Progrès</h1><div class="row" style="margin-top:14px"><button class="btn b" data-a="passee">Ajouter une séance passée</button><button class="btn b" data-a="suunto">Importer depuis Suunto</button></div>${ss.length?`<div class="stats" style="margin-top:16px"><div><b class="num">${ss.length}</b><span>séances</span></div><div><b class="num">${(d=>d<3600?Math.round(d/60)+" min":nb(d/3600,0)+" h")(ss.reduce((a,s)=>a+s.duree,0))}</b><span>d'effort</span></div><div><b class="num">${nb(ss.reduce((a,s)=>a+volume(s),0)/1000)} t</b><span>soulevées</span></div></div>
+ return`<h1>Progrès</h1><div class="row" style="margin-top:14px"><button class="btn b" data-a="passee">Ajouter une séance passée</button><button class="btn b" data-a="suunto">Importer depuis Suunto</button></div>${ss.length?`<div class="stats" style="margin-top:16px"><div><b class="num">${ss.length}</b><span>séances</span></div><div><b class="num">${(d=>d<3600?Math.round(d/60)+" min":nb(d/3600,0)+" h")(ss.reduce((a,s)=>a+s.duree,0))}</b><span>d'effort</span></div><div><b class="num">${(v=>nb(v,v<100?1:0))(ss.reduce((a,s)=>a+volume(s),0)/1000)} t</b><span>soulevées</span></div></div>
  <h2>Volume par semaine</h2>${barres(sem)}
  ${suivi?`<h2>Progression par exercice</h2><select id="suivi" aria-label="Exercice suivi">${faits.map(i=>`<option value="${i}" ${i===suivi?"selected":""}>${XID[i].nom}</option>`).join("")}</select><p class="mut" style="margin:10px 0">${chg?"Charge maximale estimée sur une répétition, en kg":XID[suivi].genre==="T"?"Meilleur temps, en secondes":"Meilleure série, en répétitions"}</p>${courbe(pt)}`:""}
  <h2>Séries par muscle sur 7 jours</h2>${Object.keys(mus).length?Object.entries(mus).sort((a,b)=>b[1]-a[1]).map(([m,v])=>`<div class="mrow"><span>${MUSCLES[m]}</span><div class="bar"><i style="width:${v/mm*100}%"></i></div><span class="num">${nb(v)}</span></div>`).join(""):`<p class="mut">Aucune série ces 7 derniers jours.</p>`}
@@ -164,7 +164,7 @@ function dessine(){const x=R.exos[R.i],e=XID[x.id],T=e.genre==="T",tot=R.exos.re
 function tic(){if(!R||$("#play").hidden||!$("#tps"))return;const n=Date.now();$("#tps").textContent=mmss((n-R.start)/1e3);const b=$("#repos");
  if(R.fin){const s=(R.fin-n)/1e3;if(s<=0){R.fin=0;garde();bip();b.className="";$("#rl").textContent="C'est reparti";$("#rt").textContent="0:00"}else{b.className="rest";$("#rl").textContent="Passer le repos";$("#rt").textContent=mmss(Math.ceil(s))}}
  if(R.chr&&$("#chr")){const s=(R.chr-n)/1e3;if(s<=0){R.chr=0;bip();serie(R.exos[R.i].r)}else $("#chr").textContent=`Arrêter, ${mmss(Math.ceil(s))} restantes`}}
-function lis(){const x=R.exos[R.i];x.r=Math.max(1,Math.round(val($("#rr").value))||1);if($("#ww"))x.w=Math.max(0,val($("#ww").value))}
+function lis(){const x=R.exos[R.i];x.r=Math.min(7200,Math.max(1,Math.round(val($("#rr").value))||1));if($("#ww"))x.w=Math.min(1000,Math.max(0,val($("#ww").value)))}
 const lisSi=()=>{if($("#rr")){lis();garde()}};
 function serie(r){const x=R.exos[R.i];x.sets.push({w:x.w,r,cible:x.r});x.why="";if(x.rest)R.fin=Date.now()+x.rest*1000;else if(x.sets.length>=x.n&&R.i<R.exos.length-1)R.i++;garde();dessine()}
 function va(d){R.chr=0;R.i=Math.max(0,Math.min(R.exos.length-1,R.i+d));garde();dessine();$("#play").scrollTop=0}
@@ -304,7 +304,7 @@ garde(){sheet("Enregistrer la séance",`<form id="fmod"><label class="f">Nom de 
 supModele(){put("modeles",cur.id,null);ferme();toast("Séance supprimée")},
 demarre(){const s=cur;if(R)return toast("Une séance est déjà en cours.");demarre(s);ferme()},
 reprendre(){R=R||mien.get("run",null);if(!R)return render();son();jouer()},
-r(v){lis();const x=R.exos[R.i];x.r=Math.max(1,x.r+ +v);$("#rr").value=x.r;garde()},w(v){lis();const x=R.exos[R.i];x.w=Math.max(0,Math.round((x.w+ +v)*100)/100);$("#ww").value=String(x.w).replace(".",",");garde()},
+r(v){lis();const x=R.exos[R.i];x.r=Math.min(7200,Math.max(1,x.r+ +v));$("#rr").value=x.r;garde()},w(v){lis();const x=R.exos[R.i];x.w=Math.min(1000,Math.max(0,Math.round((x.w+ +v)*100)/100));$("#ww").value=String(x.w).replace(".",",");garde()},
 valide(){son();lis();serie(R.exos[R.i].r)},
 chrono(){son();const x=R.exos[R.i];if(R.chr){const f=Math.round(x.r-(R.chr-Date.now())/1e3);R.chr=0;if(f<5){$("#chr").textContent="Lancer le chrono";return}serie(f)}else{lis();R.fin=0;R.chr=Date.now()+x.r*1000;$("#repos").className="";tic()}},
 passe(){if(R.fin){R.fin=0;garde();dessine()}},annule(){R.exos[R.i].sets.pop();R.fin=0;garde();dessine()},serie(){R.exos[R.i].n=R.exos[R.i].sets.length+1;garde();dessine()},
