@@ -1,7 +1,7 @@
-/* Personnages 3D : une planche de 16 images par exercice (4 × 4) et une planche de vignettes (10 × 8), rangées dans img1/.
+/* Personnages 3D : une planche de 16 images par exercice (4 × 4) et une planche de vignettes (mini2.webp, 10 par ligne), rangées dans img1/.
    Images fabriquées avec 3d/film.js. Changer le nom du dossier à chaque nouvelle série d'images. */
-const IMG="img1/",CASE=Object.fromEntries(EX.map((e,i)=>[e.id,i]));
-const vignette=id=>{const n=CASE[id];return`background:url(${IMG}mini.webp) ${n%10/9*100}% ${(n/10|0)/7*100}%/1000% 800%`};
+const IMG="img1/",LIG=Math.ceil(EX.length/10),CASE=Object.fromEntries(EX.map((e,i)=>[e.id,i]));
+const vignette=id=>{const n=CASE[id];return`background:url(${IMG}mini2.webp) ${n%10/9*100}% ${(n/10|0)/(LIG-1)*100}%/1000% ${LIG*100}%`};
 /* live : figure animée ; sinon simple vignette */
 const svgFig=(e,t,live)=>`<div class="fig" role="img" aria-label="${e.nom}"${live?` data-fig="${e.id}"`:""}><i style="${vignette(e.id)}"></i></div>`;
 const PLANCHES=new Map();/* image chargée ou non, par exercice */

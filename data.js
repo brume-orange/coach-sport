@@ -2,7 +2,7 @@
 const MUSCLES={pec:"Pectoraux",dos:"Dos",epa:"Épaules",bic:"Biceps",tri:"Triceps",ava:"Avant-bras",abd:"Abdos",lom:"Lombaires",fes:"Fessiers",qua:"Quadriceps",isc:"Ischios",mol:"Mollets",add:"Adducteurs"};
 const TYPES={m:"Musculation",c:"Calisthénie",p:"Pilates",x:"TRX",k:"Cardio",e:"Échauffement",s:"Étirement"};
 const MATOS={B:"Barre et disques",H:"Haltères",N:"Banc",M:"Machines et poulies",T:"Barre de traction",D:"Barres de dips",K:"Kettlebell",X:"TRX"};
-/* id, nom, emplacement, type, matériel requis, mouvement, charge dessinée, muscles, genre (L polyarticulaire chargé, I isolation chargée, R répétitions, T temps), charge de départ, pas, conseil */
+/* id, nom, emplacement, type, matériel requis, mouvement, charge dessinée, muscles, genre (lest = poids ajouté à la ceinture ; L polyarticulaire chargé, I isolation chargée, R répétitions, T temps), charge de départ, pas, conseil */
 const EX=[
 ["dc","Développé couché","pec","m","BN","bench","bar","pec tri epa","L",30,2.5,"Omoplates serrées, pieds au sol. Mets les sécurités ou fais-toi parer."],
 ["dch","Développé couché haltères","pec","m","HN","bench","db","pec tri epa","L",12,2,"Descends jusqu'à sentir l'étirement, sans rebond."],
@@ -11,8 +11,10 @@ const EX=[
 ["pp","Pompes","pec","c","","pushup","","pec tri abd","R",0,0,"Corps gainé de la tête aux talons, poitrine près du sol."],
 ["pg","Pompes sur les genoux","pecI","c","","pushknee","","pec tri","R",0,0,"Garde le bassin aligné avec les épaules."],
 ["dip","Dips","pecI","c","D","dips","","pec tri epa","R",0,0,"Penche-toi un peu vers l'avant, descends sans forcer sur l'épaule."],
+["dil","Dips lestés","pecI","c","D","dips","lest","pec tri epa","L",5,2.5,"Ceinture bien serrée, disque entre les jambes. Descends lentement, sans balancer."],
 ["xp","Pompes TRX","pec","x","X","trxpush","","pec tri abd","R",0,0,"Plus tes pieds reculent, plus c'est dur."],
 ["tr","Tractions","dosV","c","T","pullup","","dos bic","R",0,0,"Pars bras tendus, amène la poitrine vers la barre."],
+["trl","Tractions lestées","dosV","c","T","pullup","lest","dos bic","L",5,2.5,"Ceinture bien serrée. Pars bras tendus et monte sans élan."],
 ["tv","Tirage vertical","dosV","m","M","pulldown","","dos bic","L",35,2.5,"Tire les coudes vers les hanches, buste stable."],
 ["rb","Rowing barre","dosH","m","B","row","bar","dos bic lom","L",30,2.5,"Dos plat, tire la barre vers le nombril."],
 ["th","Tirage horizontal","dosH","m","M","cablerow","","dos bic","L",35,2.5,"Serre les omoplates une seconde en fin de mouvement."],
@@ -30,9 +32,11 @@ const EX=[
 ["cb","Curl barre","bi","m","B","curl","bar","bic ava","I",15,2.5,"Coudes fixes, pas d'élan du dos."],
 ["ch","Curl haltères","bi","m","H","curl","db","bic ava","I",8,1,"Tourne la paume vers le haut en montant."],
 ["cm","Curl marteau","bi","m","H","curl","db","bic ava","I",8,1,"Paumes face à face, coudes collés."],
+["cbp","Curl au banc pupitre","bi","m","BN","preacher","bar","bic ava","I",12.5,2.5,"Bras à plat sur le pupitre, descends presque bras tendus sans relâcher."],
 ["xc","Curl TRX","bi","x","X","trxcurl","","bic","R",0,0,"Coudes hauts et immobiles, ramène les mains au front."],
 ["tp","Extension triceps à la poulie","tri","m","M","pushdown","","tri","I",15,2.5,"Coudes collés au buste, tends complètement."],
 ["th2","Extension nuque haltère","tri","m","H","overtri","db","tri","I",8,1,"Coudes vers le plafond, bas du dos plaqué."],
+["tnp","Extension nuque à la poulie","tri","m","M","cableover","","tri","I",12.5,2.5,"Dos à la poulie, coudes près de la tête et fixes, tends complètement."],
 ["bf","Barre au front","tri","m","BN","skull","bar","tri","I",15,2.5,"Descends lentement vers le front, coudes fixes."],
 ["db","Dips sur banc","tri","c","N","benchdip","","tri pec","R",0,0,"Dos près du banc, ne descends pas trop bas."],
 ["pd","Pompes diamant","tri","c","","pushup","","tri pec","R",0,0,"Mains rapprochées sous la poitrine, coudes le long du corps."],
