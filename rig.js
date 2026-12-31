@@ -94,9 +94,10 @@ const ART={
  dos:"M14 -8C22 -9.4 28 -13 36 -14.2C42 -14.6 47 -12 49 -8.6C46 -5 40 -4 34 -3.6C26 -3 19 -4 14 -8Z",
  lom:"M4 -10.4C9 -9 14 -8 19 -8.4C24 -7 24 -4.4 20 -3.6C14 -2.8 8 -3.2 4.4 -4.6C3 -6.4 3 -8.8 4 -10.4Z",
  cou:"M-8 -11.4C2 -11 8 -7.8 17 -7.4L18 4.6C11 4.8 4 7 -5 11Z",
- tete:"M10 -6.4C14 -6.8 17 -8.2 20 -9.2C25 -11.4 33.6 -10.4 36.8 -5C39 0 38 6 35 8.6L31.4 9.9C30.4 10.5 29.6 10.2 29 9.5L25 12.7C24.2 13.2 23.5 12.6 23.4 10.7L22.3 10.9L21.5 11.5L20.8 10.6L19.8 11.2L18.7 9.9C17.4 10.9 15.4 11 14.5 9.5C13.8 7 13.4 4 12.4 1.6L10 1Z",
- court:"M22 -9.8C28 -13 36.4 -11.4 39.6 -5.4C41.6 -.6 41.6 6 38.8 10.4C38.4 11.8 36.8 12.6 35 11.8C36 10.4 34.6 9.2 32.6 8.8C31.6 4 30 0 26 -1.6L22 -4Z",
- longue:"M35 -9C32 -16 24 -18 12 -18.6C6 -19 1 -17 -3 -13C4 -14 9 -12.4 14 -9L24 -7Z"
+ tete:"M9 -7C14 -7 18 -7.4 21 -8.6C26 -11 34 -10.2 37 -4.6C39 0 38.4 6 35.4 8.8C34 9.9 32.4 10.2 31.2 10.5C30.2 10.6 29.6 10.1 28.8 9.9C27.4 10.5 25.9 11.4 24.7 12.2C23.9 12.8 23.1 12.5 22.9 11.7C22.8 11 22.6 10.4 22 10.1C21.5 10.2 21 10.7 20.5 10.7C20 10.6 19.8 10 19.6 9.7C19.3 10.1 18.9 10.4 18.5 10.2C18 9.9 17.9 9.2 17.3 9.1C16.7 9.2 16.2 10.3 15.2 10.3C13.8 10.2 13 8.8 13.2 7C13.6 5 14.6 2 15.4 -.5L9 1Z",
+ court:"M19 -7.9C25 -11.4 35 -12 39.4 -6C41.8 -2.4 43 4 41.6 9.4C41 11.4 38.4 11.6 36 9.9C34.8 9.1 33.6 8.4 33 7.6C32.6 5 31.8 3 30 1.6L25.4 .6L24 -4Z",
+ lisse:"M19 -7.9C25 -11.2 34 -11 37.8 -5.4C40 -1 39.6 5.6 36.8 8.4C35.6 9.2 34 8.6 33 7.6C32.6 5 31.8 3 30 1.6L25.4 .6L24 -4Z",
+ longue:"M36.5 -6.5C37.4 -13 32 -17.5 24 -18C15 -18.6 8 -16 3 -18.4C4 -13.6 10 -11.6 16 -12C22 -12.4 27 -11.6 30 -9Z"
 };
 /* trait effilé, comme un coup de plume : départ, courbure, arrivée, épaisseur au milieu */
 const TRAIT=(x0,y0,cx,cy,x1,y1,w)=>{const d=Math.hypot(x1-x0,y1-y0)||1,a=-(y1-y0)/d*w,b=(x1-x0)/d*w;return`M${x0} ${y0}Q${+(cx+a).toFixed(2)} ${+(cy+b).toFixed(2)} ${x1} ${y1}Q${+(cx-a).toFixed(2)} ${+(cy-b).toFixed(2)} ${x0} ${y0}Z`};
@@ -116,9 +117,10 @@ const TR=Object.fromEntries(Object.entries({
  taille:[[8.6,-9.6,5,0,8.6,11.6,1.5]],
  fes:[[4,-8.6,-6,-9.4,-7,-3,1.2]],
  cou:[[17,-3.4,8,-1.4,1,4.6,1.5],[13,-6.2,6,-6.4,-1,-8.6,1]],
- tete:[[19.4,-3.4,14.6,0,15.4,7.4,1.3],[28,-3.6,32.4,-.2,24.4,0,1.5],[28,-3.6,24,-5.4,22.4,-1.6,.9]],
- court:[[25,-1.4,33.4,1.6,34.4,9.4,1.4],[38.6,7.6,40.4,0,36.4,-6,1]],
- longue:[[30,-9.4,20,-13,6,-14.4,1.2]]
+ tete:[[17.4,-3,14.6,1,15.4,6.6,1],[22.8,-2.4,25.4,-6.6,28,-3.6,.8],[28,-3.6,29,-1.2,26.2,-1.4,.6],[24.2,-2.8,26,-4.4,26.8,-3,.35],[30,9,31.4,6.4,29.8,4.4,.55],[27.9,8.4,28.8,6.8,27.5,5.2,.5],[23.6,2.6,21.2,2.4,19.4,4.2,.42],[19.7,9.6,19.8,8.6,19.2,7.6,.3]],
+ court:[[35.6,9.5,32.6,6.4,31,2,.75],[31,2,29,.2,25,.8,.7],[39.8,9,41.4,0,36,-7,.9],[37.4,6.6,37.8,0,33,-6.4,.55]],
+ lisse:[[35.4,8.6,32.6,6.4,31,2,.75],[31,2,29,.2,25,.8,.7],[36.4,5.6,38,0,35.4,-6,.7],[33,3,34,-2,31.6,-7,.55]],
+ longue:[[34,-10,31,-15.4,20,-15.4,.9],[22,-14,14,-13.6,7,-15.8,.6]]
 }).map(([k,v])=>[k,v.map(l=>TRAIT(...l)).join("")]));
 /* pose une partie : origine o, direction d, avant f */
 const M=(o,d,f,h)=>`<g transform="matrix(${[d[0],d[1],f[0],f[1],o[0],o[1]].map(v=>+v.toFixed(3)).join(" ")})">${h}</g>`;
@@ -141,27 +143,27 @@ function jambe(e,hip,f,far,m,k){const L=ik(hip,f,TH,SH,k||1),d1=vec(hip,L.j),d2=
 function brasD(e,sh,h,far,k){const A=ik(sh,h,UA,FA,k||-1),d1=vec(sh,A.j),d2=vec(A.j,A.e),s=k===1?-1:1,f1=[d1[1]*s,-d1[0]*s],f2=[d2[1]*s,-d2[0]*s];
  return{e:A.e,s:membre([[A.j,d2,f2,F("main")+F("avant"),mu(e,"ava")+T("avant")+T("main")],[sh,d1,f1,F("bras")+F("epa"),mu(e,"tri")+mu(e,"bic")+T("bras")+mu(e,"epa")+T("epa")]],far)}}
 const coiffe=()=>document.documentElement.dataset.coiffe||"court";
-const TF="M0 7L13 7C13.4 -3 10.8 -11 12 -19C14 -28 20.6 -34 22 -43C20 -50 8 -52 6 -57L6 -64L0 -64Z";
+const TF="M0 7L13 7C13.4 -3 10.8 -11 12 -19C14 -28 20.6 -34 22 -43C20 -50 8 -52 6 -57L6 -60L0 -60Z";
 const DF={pec:"M1.2 -46C7 -49.6 16 -48.6 19 -42C18.4 -34.4 9 -30.6 1.6 -33.4Z",abd:"M1 -29.8C4 -30.8 7.6 -29.8 8.4 -27.6C8.6 -21 8.2 -14 6.6 -7H1Z",dos:"M5 -54C10 -51 16 -50 19.4 -46C14 -47 8 -48 3 -48Z"};
-const LF={pec:TRAIT(19.6,-42,14,-28,1.4,-32.4,1.8)+TRAIT(4,-47.4,11,-49.6,17,-45,1),abd:TRAIT(8.4,-24.6,4.6,-21.6,1.2,-23.6,1.3)+TRAIT(8.2,-18.4,4.6,-15.4,1.2,-17.4,1.3)+TRAIT(7.6,-12,4.4,-9.4,1.2,-11.2,1.2),fla:TRAIT(17,-32,11,-29,10.6,-24,1.2)+TRAIT(14,-26,10.6,-22,10.4,-17,1.1)+TRAIT(12.4,-11,10,-5,5,-2,1.2),cou:TRAIT(4.6,-58,3.6,-54,.8,-50.6,1.2)};
+const LF={pec:TRAIT(19.6,-42,14,-28,1.4,-32.4,1.8)+TRAIT(4,-47.4,11,-49.6,17,-45,1),abd:TRAIT(8.4,-24.6,4.6,-21.6,1.2,-23.6,1.3)+TRAIT(8.2,-18.4,4.6,-15.4,1.2,-17.4,1.3)+TRAIT(7.6,-12,4.4,-9.4,1.2,-11.2,1.2),fla:TRAIT(17,-32,11,-29,10.6,-24,1.2)+TRAIT(14,-26,10.6,-22,10.4,-17,1.1)+TRAIT(12.4,-11,10,-5,5,-2,1.2)};
+/* tête de profil, dans les deux vues : [aplat, détails] */
+const tete=c=>{const k=c==="rase"?[]:c==="longue"?["lisse","longue"]:["court"];return[["cou","tete",...k].map(F).join(""),["cou","tete",...k].map(T).join("")]};
 function figure(e,t){const m=MV[e.mv],n=m.a.map((v,i)=>v+((m.b[i]??v)-v)*t);let o="";
  for(const s of m.d||[])if(s[0]==="r")o+=`<rect x="${s[1]}" y="${s[2]}" width="${s[3]}" height="${s[4]}" rx="2" fill="${GEAR}"/>`;else if(s[0]==="l")o+=LN([s[1],s[2]],[s[3],s[4]],7,GEAR);
  const hc=coiffe();
  if(m.v==="f"){const[hy,hx,hyy,fx,fy]=n,cx=120;let g="",ar="";
   for(const k of[-1,1])o+=jambe(e,[cx+k*6.6,hy],[cx+k*fx,fy],0,m,k);
   for(const k of[-1,1]){const A=brasD(e,[cx+k*19,hy-TO+5],[cx+k*hx,hyy],0,-k);ar+=A.s;g+=gearAt(A.e.map(v=>+v.toFixed(1)),e.prop)}
-  const sym=h=>[-1,1].map(k=>`<g transform="scale(${k} 1)">${h}</g>`).join(""),tete=`<path d="M0 -89C7 -89 10 -84 9.6 -76L10.6 -75.6C11.4 -73 10.6 -70.4 9 -70C8.4 -65 5 -59.6 0 -59.4Z"/>`,
-   chv=hc==="rase"?"":hc==="longue"?`<path d="M0 -92C9 -92.4 13 -86 12.6 -76C12.8 -68 13.6 -60 15 -54C10 -54.6 8 -58 8.4 -64L9 -76L0 -84Z"/>`:`<path d="M0 -92C7 -93.4 12 -88 10.6 -77L8.6 -80L0 -84Z"/>`,
-   B=sym(`<path d="${TF}"/>`+tete+chv);
-  o+=`<g transform="translate(${cx} ${hy.toFixed(1)})"><g class="ct">${B}</g><g class="co">${B}<ellipse cx="-7" cy="5" rx="8.6" ry="10"/><ellipse cx="7" cy="5" rx="8.6" ry="10"/></g>`+sym(["dos","pec","abd"].map(k=>has(e,k)?`<path class="${e.mus[0]===k?"hot":"hot b"}" d="${DF[k]}"/>`:"").join("")+`<path class="tr" d="${LF.pec+LF.abd+LF.fla+LF.cou+TRAIT(0,-4.6,7,-4.6,13,-5.4,1.2)+(hc==="rase"?"":TRAIT(8.4,-77,8,-83,0,-81.6,1.2))+TRAIT(1.6,-73.6,4.4,-75.2,7.2,-73.8,1)}"/>`)
-   +`<path class="tr" d="${TRAIT(0,-47,0,-38,0,-33,1.1)+TRAIT(0,-30,0,-18,0,-7,1.2)+TRAIT(-2.6,-65.4,0,-64.4,2.6,-65.4,.9)+TRAIT(1,-73,2.6,-69.6,-1.2,-69.2,.8)+TRAIT(8.6,-70,7.6,-62,1.6,-60.6,1.1)}"/></g>`;
+  const sym=h=>[-1,1].map(k=>`<g transform="scale(${k} 1)">${h}</g>`).join(""),[ta,td]=tete(hc),pose=h=>M([-1.5,-45.5],[0,-1],[1,0],h),B=sym(`<path d="${TF}"/>`)+pose(ta);
+  o+=`<g transform="translate(${cx} ${hy.toFixed(1)})"><g class="ct">${B}</g><g class="co">${B}<ellipse cx="-7" cy="5" rx="8.6" ry="10"/><ellipse cx="7" cy="5" rx="8.6" ry="10"/></g>`+sym(["dos","pec","abd"].map(k=>has(e,k)?`<path class="${e.mus[0]===k?"hot":"hot b"}" d="${DF[k]}"/>`:"").join("")+`<path class="tr" d="${LF.pec+LF.abd+LF.fla+TRAIT(0,-4.6,7,-4.6,13,-5.4,1.2)}"/>`)
+   +`<path class="tr" d="${TRAIT(0,-47,0,-38,0,-33,1.1)+TRAIT(0,-30,0,-18,0,-7,1.2)}"/>`+pose(td)+`</g>`;
   return o+ar+g}
  const hip=[n[0],n[1]],an=n[2]*Math.PI/180,u=[Math.cos(an),Math.sin(an)],uf=[-u[1],u[0]],sh=[hip[0]+u[0]*TO,hip[1]+u[1]*TO],hand=[n[3],n[4]],foot=[n[5],n[6]];
  const h2=m.a[7]?[n[7],n[8]]:[hand[0]+4,hand[1]-1],f2=m.a[9]?[n[9],n[10]]:[foot[0]+6,foot[1]-1],s1=[sh[0]-u[0]-uf[0]*7,sh[1]-u[1]-uf[1]*7],s2=[s1[0]+uf[0]*14,s1[1]+uf[1]*14];
  o+=brasD(e,s2,h2,1).s+jambe(e,hip,f2,1,m);
  /* la tête se redresse un peu quand le buste penche */
  const a=n[2],red=a>-90&&a<25?(-90-a)*.3*Math.min(1,(25-a)/25):0,ha=(a+red)*Math.PI/180,hu=[Math.cos(ha),Math.sin(ha)],hf=[-hu[1],hu[0]];
- o+=membre([[[sh[0]+uf[0]*1.6,sh[1]+uf[1]*1.6],hu,hf,F("cou")+F("tete")+(hc==="rase"?"":F("court"))+(hc==="longue"?F("longue"):""),T("cou")+T("tete")+(hc==="rase"?"":T("court"))+(hc==="longue"?T("longue"):"")],
+ o+=membre([[[sh[0]+uf[0]*1.6,sh[1]+uf[1]*1.6],hu,hf,...tete(hc)],
   [hip,u,uf,F("tronc"),mu(e,"lom")+mu(e,"dos")+mu(e,"abd")+mu(e,"pec")+(has(e,"pec")?mu(e,"pec","pecb"):"")+T("fla")+T("dos")+T("abd")+T("pec")]]);
  /* raccord de hanche : efface le haut du contour de la cuisse */
  const near=jambe(e,hip,foot,0,m)+M(hip,u,uf,`<ellipse class="ha" cx="-2" rx="13" ry="9.6"/>`+T("taille")+mu(e,"fes")+T("fes")),B=brasD(e,s1,hand,0),H=B.e.map(v=>+v.toFixed(1));let rope="";
