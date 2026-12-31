@@ -70,81 +70,112 @@ jack:{v:"f",a:[80.4,20,84,9,152],b:[85.5,18,-14,36,150]}
 const P2=(p,q,t)=>[p[0]+(q[0]-p[0])*t,p[1]+(q[1]-p[1])*t];
 function ik(a,b,l1,l2,s){let dx=b[0]-a[0],dy=b[1]-a[1],d=Math.hypot(dx,dy)||1;const D=Math.max(Math.abs(l1-l2)+1,Math.min(d,l1+l2-.3)),ux=dx/d,uy=dy/d,m=(D*D+l1*l1-l2*l2)/(2*D),h=Math.sqrt(Math.max(0,l1*l1-m*m))*s;return{j:[a[0]+ux*m+uy*h,a[1]+uy*m-ux*h],e:[a[0]+ux*D,a[1]+uy*D]}}
 const LN=(a,b,w,c)=>`<line x1="${a[0].toFixed(1)}" y1="${a[1].toFixed(1)}" x2="${b[0].toFixed(1)}" y2="${b[1].toFixed(1)}" stroke="${c}" stroke-width="${w}"/>`;
-/* Dessin du corps. Chaque partie est tracée une fois, à plat (x le long de l'os, y vers l'avant), puis posée sur l'os. */
+/* Dessin du corps, façon pochoir : silhouette noire, muscles séparés par des traits clairs, muscles travaillés en rouge.
+   Chaque partie est tracée à plat (x le long de l'os, y vers l'avant), puis posée sur l'os. */
 const ART={
- cuisse:"M-3 -9C8 -11.5 22 -8.5 36 -5.6C39.5 -3 39.5 4 36 6C25 10 10 11.5 -2 9C-8 4 -8 -5 -3 -9Z",
- qua:"M5 3C11 11 27 10 35 5C31 1.5 15 -.5 5 3Z",qua2:"M9 4.6C17 7.4 26 7 33 4.4",
- isc:"M5 -9.4C15 -10 26 -8 34.5 -5.2C28 -2 13 -1.6 5 -4Z",isc2:"M9 -6.6C17 -6.6 25 -5.8 31 -4.6",
- short:"M-6 -10.6C2 -12.4 8 -11.6 14 -10.6L13 11C7 11.8 1 11.4 -5 9.8C-9 4 -9 -5 -6 -10.6Z",
- tibia:"M-2 -5.6C4 -10.4 12 -10 20 -5.8C27 -3.5 32 -3 37 -3.2L37 3.2C25 4.4 9 6.4 -1 6C-5.5 3 -5.5 -3 -2 -5.6Z",
- mol:"M1 -6.4C6 -10 13 -9.2 21 -5.2C15 -2 6 -1.6 1 -3Z",mol2:"M5 -6C10 -6.4 14 -5.6 17 -4.6",rotule:"M-3 5.6C-1 7.4 3 7 4 5",
- chaussure:"M-5 -5C-6 0 -7.5 4 -6.5 8L14 8C17 7.4 16 3.6 11.5 2.4C7 1.4 5 -2 4 -5Z",semelle:"M-6.6 6.4L15.4 6.4L15 9L-6.4 9Z",
- bras:"M-4 -6.8C4 -9 16 -7.4 26 -4.6C29.5 -2 29.5 3 26 4.8C18 8.2 8 8 -2 7C-7 3 -8 -3 -4 -6.8Z",
- bic:"M6 1C10 8.6 19 8 25 3.8C19 .2 11 -1 6 1Z",bic2:"M10 3.4C14 5.6 19 5 22 3.4",tri:"M4 -7.6C11 -8.8 19 -6.8 25.5 -4C18 -.4 9 -1 4 -3Z",tri2:"M9 -5.2C14 -5.6 19 -4.6 22 -3.6",
- epa:"M-7 0C-8 -7.4 1 -10 8 -6.6C13 -3.6 15 -.6 12 .8C14 3 9 7.6 3 8C-4 8.4 -7.4 5 -7 0Z",epa2:"M-2 -4C3 -4 7 -2.4 10 -.4M-2 3.4C3 3.4 6 2.4 9 1.4",
- avant:"M-2 -4.7C5 -6.6 13 -5 25 -2.7L25 2.7C15 5.4 6 6.4 -1 4.8C-4.4 2 -4.4 -3 -2 -4.7Z",ava:"M1 -1C6 4.8 13 4.4 19 2.4C13 -1.4 6 -3 1 -1Z",
- main:"M23.5 -2.8C27 -5 33 -4.4 33.6 -.4C34 3.8 28.5 5.2 23.5 2.8Z",doigts:"M28.4 -3.6L28 1.4M31 -3.2L30.6 1.6",
- tronc:"M-6 -9.5C-4 -13.5 4 -13 9 -9.4C16 -6 22 -7.4 30 -11C38 -13.2 46 -11.6 51 -6.4C54 -2 53 4 49 7.4C45 12 37 13.6 31 11.4C24 8.8 14 8 6 8.8C0 9.4 -7 8 -8 2Z",
- fes:"M-9 -5C-9 -11.6 1 -13 8 -9.4C9.6 -5.6 5 -1 0 -1.6C-4 -2 -7 -2.4 -9 -5Z",ceint:"M-8 2C-9 -4 -8 -9 -6 -10.4C-3 -14 4 -13.4 8 -10.4L7 9.4C1 10.4 -7 8.8 -8 2Z",
- pec:"M31.5 11.8C39 13.8 46 11.6 49 7C46.5 1.4 37 .6 32 4Z",pec2:"M35 9.6C39 9.4 43 7.6 45.6 5M35 6.4C38 6 41 5 43 3.6",
- abd:"M7.6 8.8C14 8.2 24 9 30.8 11.4L31 4.4C23 2.6 13 2.6 7.6 4Z",abd2:"M13.4 8.2L13.6 3.4M19.2 8.4L19.4 3.2M25 9.4L25.2 3.4",
- dos:"M19 -6.6C28 -11 38 -13.2 46 -11C49.6 -7 46.6 -2.4 41 -1.4C33 -.4 25 -2 19 -6.6Z",dos2:"M26 -6.4C32 -8 39 -8.6 45 -7.4M29 -3.8C34 -4.6 39 -4.8 43 -4.6",
- lom:"M6 -10.6C12 -7.4 17 -6.6 23 -7.8C21 -3.4 12 -2.8 6 -4.6Z",
- cou:"M-3 -7C4 -7.4 9 -6 15 -5.6L15 5C9 5 4 5.4 -2 7Z",
- tete:"M13 -5.4C13.6 -8 15 -8.4 17 -9C18 -12.4 28 -13 33.6 -8C38.4 -2 37.6 6 33.4 9.2L29.6 9.8C28.4 10.4 27 11.4 25.4 12.3C24 12.7 23.6 11.4 23.4 10.6L22 11.2L21 10.4L19.8 10.8C18 10.8 16.4 11 15 9.4C13.6 7.4 14.4 4 14.6 2Z",
- court:"M19 -9.2C18.6 -13 29 -14.4 35 -8.8C41 -2.6 39.6 7 33.6 10C33.4 6 32 4 29 3.2L25.6 2C27 -1.6 24 -3.4 21 -4.4Z",
- longue:"M31 -11C33 -19 22 -21 10 -17C15 -16 20 -14 24 -9Z"
+ cuisse:"M-6 -11C4 -13.6 20 -12.4 30 -8C36 -6.6 40.4 -6 41 -2C41.5 3 40 6.8 36 7.2C30 10.4 21 14 10 13.2C2 12.6 -6 12 -9 8C-12 2 -11 -8 -6 -11Z",
+ qua:"M12 3C15 .6 27 -.6 35 1.4C37 4 34 6.4 30 8.2C24 11.6 17 12.4 12 11.8C10.4 9 10.4 6 12 3Z",
+ isc:"M12 -10.8C19 -11.4 26 -9.4 33.4 -5.8C35 -3.6 30 -2 24 -2C18 -2 13 -3.4 11.6 -5.4C11 -7.4 11 -9.4 12 -10.8Z",
+ tibia:"M-3 -6C2 -9.6 7 -12.2 13 -11.2C20 -9.8 24 -5.2 30 -4.2C33 -3.7 36 -3.8 38 -3.6L38 3.6C30 4 22 6.2 12 6.8C6 7.2 0 7.6 -3 6.4C-6 3 -6 -3 -3 -6Z",
+ mol:"M2 -7.6C6 -10.4 10 -11 14 -10C19 -8.6 22 -5.6 25.4 -4C20 -1.6 8 -1 2 -3Z",
+ chaussure:"M-6 -4.4C-6.4 0 -8.4 4 -7.4 9L16 9C18.4 8 17 4 12.6 2.6C8 1.4 5.4 -1.6 4.4 -4.4Z",
+ bras:"M-4 -8C4 -10.2 14 -10.8 21 -7.8C25 -6 29 -5 29.5 -1C29.6 3 28 5 25 5.6C21 9.2 14 10.6 8 9C3 7.8 -3 8 -6 5C-9 0 -8 -6 -4 -8Z",
+ bic:"M8 1.4C13 -.6 20 -.2 26 2.2C27 4 24 5.4 21.4 6.8C17 9.4 12 9.4 8.4 8.2C6.6 6 6.6 3 8 1.4Z",
+ tri:"M7 -8.8C13 -9.8 18 -8.8 22 -6.6C25 -5.2 27 -3.6 26.4 -2C20 -1.4 13 -1.6 7.4 -3C6 -5 6 -7.4 7 -8.8Z",
+ epa:"M-8 1C-9 -7 -1 -11 6 -9C12 -7.4 17 -3 20 .6C16 4.6 9 9.4 2 9.6C-4 9.6 -7.4 6 -8 1Z",
+ avant:"M-3 -5.4C3 -8.2 11 -7.6 18 -4.8C22 -3.4 25 -3 27 -2.8L27 2.9C22 3.4 17 5.8 11 7.4C5 8.6 -1 7.8 -4 4.8C-6 1 -6 -3.6 -3 -5.4Z",
+ ava:"M1 1C6 -.6 14 -.6 21 1C18 3.4 13 5 9.4 5.8C5 6.4 1.4 5.8 0 4C-.4 2.8 0 1.6 1 1Z",
+ main:"M22.5 -3.2C26 -6.2 33 -5.8 34.6 -1.6C35.6 3 31.6 6.2 27 5.6C24.6 5.2 23 3.8 22.5 3Z",
+ tronc:"M-7 -10.4C-3 -13 5 -11 11 -9C19 -9 27 -13.4 36 -14.6C43 -15.2 50 -12 53 -6C56 0 55 11 51 15.4C47 20.4 38 22 32 19.4C26 16 18 12.4 8 11.6C2 11.4 -6 10.6 -9 6C-11 0 -11 -7 -7 -10.4Z",
+ fes:"M-9 -4.6C-9.6 -11 -2 -12.4 5 -10.4C8.4 -8 6.4 -2 1 -.8C-4 0 -8.4 -1 -9 -4.6Z",
+ pec:"M33.4 13.6C30 8 32 1 39 -1C46 -1.6 51 3 51.4 8C50.6 12 47 15 42.6 15.2C39 15.6 35.4 15.4 33.4 13.6Z",
+ pecb:"M34.4 16.2C38 17.4 43 17.2 48.6 15.2C46 19.4 38.4 20.6 34 18.2Z",
+ abd:"M8.6 10.6C16 11 23 13 29.6 15.8C32 12 31.6 8 30 4.6C22 2 14 1.8 8.6 3C7.6 5.4 7.6 8 8.6 10.6Z",
+ dos:"M14 -8C22 -9.4 28 -13 36 -14.2C42 -14.6 47 -12 49 -8.6C46 -5 40 -4 34 -3.6C26 -3 19 -4 14 -8Z",
+ lom:"M4 -10.4C9 -9 14 -8 19 -8.4C24 -7 24 -4.4 20 -3.6C14 -2.8 8 -3.2 4.4 -4.6C3 -6.4 3 -8.8 4 -10.4Z",
+ cou:"M-8 -11.4C2 -11 8 -7.8 17 -7.4L18 4.6C11 4.8 4 7 -5 11Z",
+ tete:"M10 -6.4C14 -6.8 17 -8.2 20 -9.2C25 -11.4 33.6 -10.4 36.8 -5C39 0 38 6 35 8.6L31.4 9.9C30.4 10.5 29.6 10.2 29 9.5L25 12.7C24.2 13.2 23.5 12.6 23.4 10.7L22.3 10.9L21.5 11.5L20.8 10.6L19.8 11.2L18.7 9.9C17.4 10.9 15.4 11 14.5 9.5C13.8 7 13.4 4 12.4 1.6L10 1Z",
+ court:"M22 -9.8C28 -13 36.4 -11.4 39.6 -5.4C41.6 -.6 41.6 6 38.8 10.4C38.4 11.8 36.8 12.6 35 11.8C36 10.4 34.6 9.2 32.6 8.8C31.6 4 30 0 26 -1.6L22 -4Z",
+ longue:"M35 -9C32 -16 24 -18 12 -18.6C6 -19 1 -17 -3 -13C4 -14 9 -12.4 14 -9L24 -7Z"
 };
+/* trait effilé, comme un coup de plume : départ, courbure, arrivée, épaisseur au milieu */
+const TRAIT=(x0,y0,cx,cy,x1,y1,w)=>{const d=Math.hypot(x1-x0,y1-y0)||1,a=-(y1-y0)/d*w,b=(x1-x0)/d*w;return`M${x0} ${y0}Q${+(cx+a).toFixed(2)} ${+(cy+b).toFixed(2)} ${x1} ${y1}Q${+(cx-a).toFixed(2)} ${+(cy-b).toFixed(2)} ${x0} ${y0}Z`};
+const TR=Object.fromEntries(Object.entries({
+ cuisse:[[13,9,25,10,34,4,1.3],[11,-1,23,-3,35,.4,1.2],[13,-8.6,22,-9.4,31,-5.6,1]],
+ ourlet:[[9.4,-12.6,13,0,9.4,13.2,1.3]],
+ tibia:[[4,-8.2,15,-10.6,24,-4.4,1.2],[4,-1,15,-3.4,27,-1,1.1],[12,4.4,20,4.4,30,1.8,.9]],
+ rotule:[[-3,2,3.4,.6,4,6.4,1.2]],
+ bras:[[9,6.2,17,9,23.4,4.4,1.2],[8,-.8,17,-2.6,27,.4,1.2],[8.4,-7,15,-8.8,23,-5,1]],
+ epa:[[4,-9.4,14,-7.4,20,.6,1.5],[20,.6,13,8,3,9.6,1.5],[-4,-4,3,-7.4,10,-3.4,1]],
+ avant:[[2,5.2,11,7,20,2.4,1.1],[2,-3.6,10,-6,19,-2.4,1]],
+ main:[[28,-3.6,29.4,-.4,28,2.6,1],[31,-3.4,32.4,-.4,31,2.6,.9]],
+ pec:[[50,-1,29,0,32.6,15.2,1.9],[50.6,13.6,42,18,33.4,15.4,1.3]],
+ abd:[[31,13,19,9,8,9.6,1.3],[26,4.6,23.4,8,25.8,11.2,1.4],[19.8,3.6,17.2,6.6,19.4,9.4,1.4],[13.6,3.4,11.2,6,13.4,8.8,1.3],[26,12.6,24.4,14,25,15.4,.8],[19.6,10.8,18,12,18.8,12.8,.8]],
+ fla:[[29,-1.6,24.6,-1,22.6,2,1.2],[25,-3.8,20,-3,17.6,.4,1.2],[20,-5.2,15.4,-4,13,-.8,1.1]],
+ dos:[[46,-10.6,31,-11.6,17,-7,1.4],[44,-6.6,34,-5.6,27,-5.6,1.1]],
+ taille:[[8.6,-9.6,5,0,8.6,11.6,1.5]],
+ fes:[[4,-8.6,-6,-9.4,-7,-3,1.2]],
+ cou:[[17,-3.4,8,-1.4,1,4.6,1.5],[13,-6.2,6,-6.4,-1,-8.6,1]],
+ tete:[[19.4,-3.4,14.6,0,15.4,7.4,1.3],[28,-3.6,32.4,-.2,24.4,0,1.5],[28,-3.6,24,-5.4,22.4,-1.6,.9]],
+ court:[[25,-1.4,33.4,1.6,34.4,9.4,1.4],[38.6,7.6,40.4,0,36.4,-6,1]],
+ longue:[[30,-9.4,20,-13,6,-14.4,1.2]]
+}).map(([k,v])=>[k,v.map(l=>TRAIT(...l)).join("")]));
 /* pose une partie : origine o, direction d, avant f */
 const M=(o,d,f,h)=>`<g transform="matrix(${[d[0],d[1],f[0],f[1],o[0],o[1]].map(v=>+v.toFixed(3)).join(" ")})">${h}</g>`;
-const F=(k,c)=>`<path d="${ART[k]}" fill="${c}"/>`,TR=k=>`<path class="fib" d="${ART[k]}"/>`;
-const has=(e,m)=>e.mus.includes(m),GEAR="#5e5e5e",IRON="#d6d6d6",HOT="var(--accent)";
-/* muscle : allumé s'il travaille, sinon simple relief */
-const mu=(e,m,far,line)=>!far&&has(e,m)?`<path class="hot" d="${ART[m]}" fill="url(#${e.mus[0]===m?"hot":"hot2"})"/>`+(line&&ART[line]?TR(line):""):`<path class="rel" d="${ART[m]}"/>`;
+const F=k=>`<path d="${ART[k]}"/>`,T=k=>`<path class="tr" d="${TR[k]}"/>`;
+/* un membre : d'abord le contour clair de toutes ses parties, puis l'aplat, puis les détails ; ainsi aucune coupure aux articulations */
+const membre=(P,far)=>`<g class="ct">${P.map(p=>M(p[0],p[1],p[2],p[3])).join("")}</g><g class="${far?"loin":"co"}">${P.map(p=>M(p[0],p[1],p[2],p[3])).join("")}</g>`+(far?"":P.map(p=>p[4]?M(p[0],p[1],p[2],p[4]):"").join(""));
+const has=(e,m)=>e.mus.includes(m),GEAR="#a9a3a0",IRON="#6d6866",HOT="var(--btn)";
+/* muscle qui travaille : rouge, plus vif pour le principal */
+const mu=(e,m,d)=>has(e,m)?`<path class="${e.mus[0]===m?"hot":"hot b"}" d="${ART[d||m]}"/>`:"";
 const vec=(a,b)=>{const x=b[0]-a[0],y=b[1]-a[1],d=Math.hypot(x,y)||1;return[x/d,y/d]},nor=v=>{const d=Math.hypot(...v)||1;return[v[0]/d,v[1]/d]};
-function gearAt(h,p){if(p==="bar")return`<circle cx="${h[0]}" cy="${h[1]}" r="18" fill="url(#fonte)" stroke="#0a0a0a"/><circle cx="${h[0]}" cy="${h[1]}" r="13.5" fill="none" stroke="#5a5a5a" stroke-width="1.4"/><circle cx="${h[0]}" cy="${h[1]}" r="6" fill="#1a1a1a" stroke="#777"/><circle cx="${h[0]}" cy="${h[1]}" r="3" fill="${IRON}"/>`;
- if(p==="db")return`<rect x="${h[0]-7}" y="${h[1]-2}" width="14" height="4" fill="${IRON}"/>${[-13,-9,6,10].map((x,i)=>`<rect x="${h[0]+x}" y="${h[1]-(i%3?7:5.5)}" width="3.6" height="${i%3?14:11}" rx="1.4" fill="url(#fonte)" stroke="#8a8a8a" stroke-width=".7"/>`).join("")}`;
- if(p==="kb")return`<path d="M${h[0]-6} ${h[1]+8}C${h[0]-8} ${h[1]-3} ${h[0]+8} ${h[1]-3} ${h[0]+6} ${h[1]+8}" fill="none" stroke="#9a9a9a" stroke-width="3"/><circle cx="${h[0]}" cy="${h[1]+14}" r="9.5" fill="url(#fonte)" stroke="#8a8a8a" stroke-width=".8"/>`;return""}
-function jambe(e,hip,f,far,m,k){const L=ik(hip,f,TH,SH,k||1),d1=vec(hip,L.j),d2=vec(L.j,L.e),f1=k===-1?[-d1[1],d1[0]]:[d1[1],-d1[0]],f2=k===-1?[-d2[1],d2[0]]:[d2[1],-d2[0]],c=far?"url(#skf)":"url(#sk)";
+function gearAt(h,p){const g=s=>`<g class="fo" transform="translate(${h[0]} ${h[1]})">${s}</g>`;
+ if(p==="bar")return g(`<circle r="18"/><path class="tr" d="${TRAIT(-13.6,3,-14,-13,3,-13.6,1.5)}${TRAIT(13.6,-3,14,13,-3,13.6,1.2)}"/><circle class="an" r="6.4"/><circle class="an" r="2.4"/>`);
+ if(p==="db")return g(`<path d="M-6 -2.2H6V2.2H-6Z"/><circle cx="-10.5" r="8"/><circle cx="10.5" r="8"/><path class="tr" d="${TRAIT(-15.6,1.6,-15.4,-5.4,-9,-5.4,1.2)}${TRAIT(5.4,1.6,5.6,-5.4,12,-5.4,1.2)}"/>`);
+ if(p==="kb")return g(`<path class="anse" d="M-6 8C-8 -3 8 -3 6 8"/><circle cy="14" r="10"/><path class="tr" d="${TRAIT(-6.6,15.4,-6.6,7.6,1,7.4,1.3)}"/>`);return""}
+function jambe(e,hip,f,far,m,k){const L=ik(hip,f,TH,SH,k||1),d1=vec(hip,L.j),d2=vec(L.j,L.e),f1=k===-1?[-d1[1],d1[0]]:[d1[1],-d1[0]],f2=k===-1?[-d2[1],d2[0]]:[d2[1],-d2[0]];
  let toe=f2;if(m.v==="f")toe=nor([k*.75,.35]);else if(m.tip)toe=vec(L.e,[L.e[0]+12,GY-3]);else if(L.e[1]>=146&&f2[0]>0){const w=Math.max(0,Math.min(1,(Math.abs(d2[1])-.45)/.25));toe=nor([f2[0]*(1-w)+w,f2[1]*(1-w)])}
- const sole=m.v==="f"?[0,1]:toe[0]*d2[1]-toe[1]*d2[0]>=0?[-toe[1],toe[0]]:[toe[1],-toe[0]];
- return M(L.e,toe,sole,`<g${m.v==="f"?' transform="scale(.62 1)"':""}>${F("chaussure",far?"#2c2c2c":"#ededed")}${F("semelle",far?"#1d1d1d":HOT)}</g>`)
- +M(L.j,d2,f2,F("tibia",c)+mu(e,"mol",far,"mol2"))+M(hip,d1,f1,F("cuisse",c)+F("short",far?"#101010":"url(#tissu)")+mu(e,"qua",far,"qua2")+mu(e,"isc",far,"isc2"))+(far?"":M(L.j,d2,f2,`<path class="rel" d="${ART.rotule}"/>`)+(m.plate?LN([L.e[0]+22,L.e[1]+16],[L.e[0]-6,L.e[1]-26],8,IRON):""))}
-function brasD(e,sh,h,far,k){const A=ik(sh,h,UA,FA,k||-1),d1=vec(sh,A.j),d2=vec(A.j,A.e),s=k===1?-1:1,f1=[d1[1]*s,-d1[0]*s],f2=[d2[1]*s,-d2[0]*s],c=far?"url(#skf)":"url(#sk)";
- return{e:A.e,s:M(A.j,d2,f2,F("main",c)+(far?"":`<path class="rel" d="${ART.doigts}"/>`)+F("avant",c)+(!far&&has(e,"ava")?mu(e,"ava"):""))+M(sh,d1,f1,F("bras",c)+mu(e,"tri",far,"tri2")+mu(e,"bic",far,"bic2")+(far?"":F("epa",c)+mu(e,"epa",far,"epa2")))}}
+ const sole=m.v==="f"?[0,1]:toe[0]*d2[1]-toe[1]*d2[0]>=0?[-toe[1],toe[0]]:[toe[1],-toe[0]],pied=h=>m.v==="f"?`<g transform="scale(.66 1)">${h}</g>`:h;
+ return membre([[L.e,toe,sole,pied(F("chaussure")),pied(`<path class="tr" d="M-7 5.6L15.6 5.6L16 6.7L-7.2 6.7Z"/>`)],[L.j,d2,f2,F("tibia"),mu(e,"mol")+T("tibia")+T("rotule")],[hip,d1,f1,F("cuisse"),mu(e,"qua")+mu(e,"isc")+T("cuisse")+T("ourlet")]],far)
+ +(!far&&m.plate?LN([L.e[0]+22,L.e[1]+16],[L.e[0]-6,L.e[1]-26],8,IRON):"")}
+function brasD(e,sh,h,far,k){const A=ik(sh,h,UA,FA,k||-1),d1=vec(sh,A.j),d2=vec(A.j,A.e),s=k===1?-1:1,f1=[d1[1]*s,-d1[0]*s],f2=[d2[1]*s,-d2[0]*s];
+ return{e:A.e,s:membre([[A.j,d2,f2,F("main")+F("avant"),mu(e,"ava")+T("avant")+T("main")],[sh,d1,f1,F("bras")+F("epa"),mu(e,"tri")+mu(e,"bic")+T("bras")+mu(e,"epa")+T("epa")]],far)}}
 const coiffe=()=>document.documentElement.dataset.coiffe||"court";
+const TF="M0 7L13 7C13.4 -3 10.8 -11 12 -19C14 -28 20.6 -34 22 -43C20 -50 8 -52 6 -57L6 -64L0 -64Z";
+const DF={pec:"M1.2 -46C7 -49.6 16 -48.6 19 -42C18.4 -34.4 9 -30.6 1.6 -33.4Z",abd:"M1 -29.8C4 -30.8 7.6 -29.8 8.4 -27.6C8.6 -21 8.2 -14 6.6 -7H1Z",dos:"M5 -54C10 -51 16 -50 19.4 -46C14 -47 8 -48 3 -48Z"};
+const LF={pec:TRAIT(19.6,-42,14,-28,1.4,-32.4,1.8)+TRAIT(4,-47.4,11,-49.6,17,-45,1),abd:TRAIT(8.4,-24.6,4.6,-21.6,1.2,-23.6,1.3)+TRAIT(8.2,-18.4,4.6,-15.4,1.2,-17.4,1.3)+TRAIT(7.6,-12,4.4,-9.4,1.2,-11.2,1.2),fla:TRAIT(17,-32,11,-29,10.6,-24,1.2)+TRAIT(14,-26,10.6,-22,10.4,-17,1.1)+TRAIT(12.4,-11,10,-5,5,-2,1.2),cou:TRAIT(4.6,-58,3.6,-54,.8,-50.6,1.2)};
 function figure(e,t){const m=MV[e.mv],n=m.a.map((v,i)=>v+((m.b[i]??v)-v)*t);let o="";
- for(const s of m.d||[])if(s[0]==="r")o+=`<rect x="${s[1]}" y="${s[2]}" width="${s[3]}" height="${s[4]}" rx="2" fill="${s[3]>s[4]?"url(#cuir)":GEAR}"/>`;else if(s[0]==="l")o+=LN([s[1],s[2]],[s[3],s[4]],7,GEAR);
- if(m.v==="f"){const[hy,hx,hyy,fx,fy]=n,cx=120,y=v=>(hy+v).toFixed(1),H=has(e,"pec")?"url(#hot)":0;let g="",ar="";
-  for(const k of[-1,1])o+=jambe(e,[cx+k*7,hy],[cx+k*fx,fy],0,m,k);
-  for(const k of[-1,1]){const A=brasD(e,[cx+k*17,hy-TO+4],[cx+k*hx,hyy],0,-k);ar+=A.s;g+=gearAt(A.e.map(v=>+v.toFixed(1)),e.prop)}
-  const T=(d,c)=>`<path d="${d}" fill="${c}"/>`,sym=(d,cl,c)=>[-1,1].map(k=>`<path transform="translate(${cx} ${hy.toFixed(1)}) scale(${k} 1)" d="${d}" ${cl?`class="${cl}"`:""} ${c?`fill="${c}"`:""}/>`).join("");
-  o+=`<path d="M${cx-5.5} ${y(-60)}h11v12h-11z" fill="url(#skn)"/>`+sym("M0 5L13 5C13.5 -4 10.6 -12 11 -18C13 -28 17.6 -36 19 -44C16 -50 7 -51 0 -52Z","","url(#skv)");
-  o+=sym("M0 -46C7 -48.6 15 -47 17 -41C16 -33 7 -30.6 .8 -33.6Z",H?"hot":"rel",H||"")+sym("M.8 -29.6H6.4V-24H.8ZM.8 -22.6H6.4V-17H.8ZM.8 -15.6H6V-9H.8Z",has(e,"abd")?"hot":"rel",has(e,"abd")?"url(#hot)":"")+(has(e,"dos")?sym("M5 -52C11 -51 16 -49.4 18.6 -45.6C13 -46.6 9 -48 5 -50Z","hot","url(#hot2)"):"");
-  o+=T(`M${cx-13.4} ${y(-7)}H${cx+13.4}L${cx+15} ${y(9)}C${cx+8} ${y(11)} ${cx+3} ${y(9)} ${cx} ${y(7)}C${cx-3} ${y(9)} ${cx-8} ${y(11)} ${cx-15} ${y(9)}Z`,"#242424")+`<path d="M${cx-13.4} ${y(-6)}H${cx+13.4}" stroke="var(--accent)" stroke-width="1.6"/>`;
-  const hc=coiffe();if(hc==="longue")o+=`<ellipse cx="${cx}" cy="${y(-67)}" rx="12.4" ry="15" fill="var(--chev)"/>`;
-  o+=`<path d="M${cx-9} ${y(-74)}C${cx-9} ${y(-86)} ${cx+9} ${y(-86)} ${cx+9} ${y(-74)}C${cx+9} ${y(-66)} ${cx+5} ${y(-59)} ${cx} ${y(-58.6)}C${cx-5} ${y(-59)} ${cx-9} ${y(-66)} ${cx-9} ${y(-74)}Z" fill="url(#skn)"/><path d="M${cx-5.6} ${y(-72)}h3.4M${cx+2.2} ${y(-72)}h3.4" stroke="#241a14" stroke-width="1.7"/><path class="rel2" d="M${cx} ${y(-71)}L${cx-1.2} ${y(-67)}H${cx+1}M${cx-2.6} ${y(-63.6)}H${cx+2.6}"/>`+(hc==="rase"?"":`<path d="M${cx-9.6} ${y(-73)}C${cx-11} ${y(-88)} ${cx+11} ${y(-88)} ${cx+9.6} ${y(-73)}C${cx+8} ${y(-79)} ${cx+3} ${y(-79.6)} ${cx-2} ${y(-79)}C${cx-6} ${y(-79)} ${cx-8} ${y(-77)} ${cx-9.6} ${y(-73)}Z" fill="var(--chev)"/>`);
+ for(const s of m.d||[])if(s[0]==="r")o+=`<rect x="${s[1]}" y="${s[2]}" width="${s[3]}" height="${s[4]}" rx="2" fill="${GEAR}"/>`;else if(s[0]==="l")o+=LN([s[1],s[2]],[s[3],s[4]],7,GEAR);
+ const hc=coiffe();
+ if(m.v==="f"){const[hy,hx,hyy,fx,fy]=n,cx=120;let g="",ar="";
+  for(const k of[-1,1])o+=jambe(e,[cx+k*6.6,hy],[cx+k*fx,fy],0,m,k);
+  for(const k of[-1,1]){const A=brasD(e,[cx+k*19,hy-TO+5],[cx+k*hx,hyy],0,-k);ar+=A.s;g+=gearAt(A.e.map(v=>+v.toFixed(1)),e.prop)}
+  const sym=h=>[-1,1].map(k=>`<g transform="scale(${k} 1)">${h}</g>`).join(""),tete=`<path d="M0 -89C7 -89 10 -84 9.6 -76L10.6 -75.6C11.4 -73 10.6 -70.4 9 -70C8.4 -65 5 -59.6 0 -59.4Z"/>`,
+   chv=hc==="rase"?"":hc==="longue"?`<path d="M0 -92C9 -92.4 13 -86 12.6 -76C12.8 -68 13.6 -60 15 -54C10 -54.6 8 -58 8.4 -64L9 -76L0 -84Z"/>`:`<path d="M0 -92C7 -93.4 12 -88 10.6 -77L8.6 -80L0 -84Z"/>`,
+   B=sym(`<path d="${TF}"/>`+tete+chv);
+  o+=`<g transform="translate(${cx} ${hy.toFixed(1)})"><g class="ct">${B}</g><g class="co">${B}<ellipse cx="-7" cy="5" rx="8.6" ry="10"/><ellipse cx="7" cy="5" rx="8.6" ry="10"/></g>`+sym(["dos","pec","abd"].map(k=>has(e,k)?`<path class="${e.mus[0]===k?"hot":"hot b"}" d="${DF[k]}"/>`:"").join("")+`<path class="tr" d="${LF.pec+LF.abd+LF.fla+LF.cou+TRAIT(0,-4.6,7,-4.6,13,-5.4,1.2)+(hc==="rase"?"":TRAIT(8.4,-77,8,-83,0,-81.6,1.2))+TRAIT(1.6,-73.6,4.4,-75.2,7.2,-73.8,1)}"/>`)
+   +`<path class="tr" d="${TRAIT(0,-47,0,-38,0,-33,1.1)+TRAIT(0,-30,0,-18,0,-7,1.2)+TRAIT(-2.6,-65.4,0,-64.4,2.6,-65.4,.9)+TRAIT(1,-73,2.6,-69.6,-1.2,-69.2,.8)+TRAIT(8.6,-70,7.6,-62,1.6,-60.6,1.1)}"/></g>`;
   return o+ar+g}
  const hip=[n[0],n[1]],an=n[2]*Math.PI/180,u=[Math.cos(an),Math.sin(an)],uf=[-u[1],u[0]],sh=[hip[0]+u[0]*TO,hip[1]+u[1]*TO],hand=[n[3],n[4]],foot=[n[5],n[6]];
- const h2=m.a[7]?[n[7],n[8]]:[hand[0]+4,hand[1]-1],f2=m.a[9]?[n[9],n[10]]:[foot[0]+6,foot[1]-1],s1=[sh[0]-u[0]*2,sh[1]-u[1]*2];
- o+=brasD(e,s1,h2,1).s+jambe(e,hip,f2,1,m);
+ const h2=m.a[7]?[n[7],n[8]]:[hand[0]+4,hand[1]-1],f2=m.a[9]?[n[9],n[10]]:[foot[0]+6,foot[1]-1],s1=[sh[0]-u[0]-uf[0]*7,sh[1]-u[1]-uf[1]*7],s2=[s1[0]+uf[0]*14,s1[1]+uf[1]*14];
+ o+=brasD(e,s2,h2,1).s+jambe(e,hip,f2,1,m);
  /* la tête se redresse un peu quand le buste penche */
- const a=n[2],red=a>-90&&a<25?(-90-a)*.3*Math.min(1,(25-a)/25):0,ha=(a+red)*Math.PI/180,hu=[Math.cos(ha),Math.sin(ha)],hf=[-hu[1],hu[0]],hc=coiffe();
- o+=M(sh,hu,hf,F("cou","url(#skf)")+(hc==="longue"?F("longue","var(--chev)"):"")+F("tete","url(#sk)")+(hc==="rase"?"":F("court","var(--chev)"))+`<path class="rel2" d="M27.6 7.2L27.4 9M22 8.6L21.8 10.6M23.4 -1.6C26 -2.6 27 .4 24.6 1L22.6 .2"/><path d="M29.4 6.4L29.2 9.4" stroke="#241a14" stroke-width="1.3"/>`);
- o+=M(hip,u,uf,F("tronc","url(#sk)")+mu(e,"lom",0)+mu(e,"dos",0,"dos2")+mu(e,"abd",0,"abd2")+(has(e,"abd")?"":`<path class="rel2" d="${ART.abd2}"/>`)+mu(e,"pec",0,"pec2")+F("ceint","url(#tissu)")+`<path d="M8 -10.2C8.6 -4 8 4 7 9.2" fill="none" stroke="var(--accent)" stroke-width="1.6"/>`);
- const near=jambe(e,hip,foot,0,m)+(has(e,"fes")?M(hip,u,uf,mu(e,"fes",0)):""),B=brasD(e,s1,hand,0),H=B.e.map(v=>+v.toFixed(1));let rope="";
- for(const s of m.d||[]){if(s[0]==="c")rope+=LN([s[1],s[2]],H,1.6,IRON);if(s[0]==="s")rope+=LN([s[1],s[2]],H,2.6,HOT);if(s[0]==="f")rope+=LN([s[1],s[2]],foot,2.6,HOT)}
+ const a=n[2],red=a>-90&&a<25?(-90-a)*.3*Math.min(1,(25-a)/25):0,ha=(a+red)*Math.PI/180,hu=[Math.cos(ha),Math.sin(ha)],hf=[-hu[1],hu[0]];
+ o+=membre([[[sh[0]+uf[0]*1.6,sh[1]+uf[1]*1.6],hu,hf,F("cou")+F("tete")+(hc==="rase"?"":F("court"))+(hc==="longue"?F("longue"):""),T("cou")+T("tete")+(hc==="rase"?"":T("court"))+(hc==="longue"?T("longue"):"")],
+  [hip,u,uf,F("tronc"),mu(e,"lom")+mu(e,"dos")+mu(e,"abd")+mu(e,"pec")+(has(e,"pec")?mu(e,"pec","pecb"):"")+T("fla")+T("dos")+T("abd")+T("pec")]]);
+ /* raccord de hanche : efface le haut du contour de la cuisse */
+ const near=jambe(e,hip,foot,0,m)+M(hip,u,uf,`<ellipse class="ha" cx="-2" rx="13" ry="9.6"/>`+T("taille")+mu(e,"fes")+T("fes")),B=brasD(e,s1,hand,0),H=B.e.map(v=>+v.toFixed(1));let rope="";
+ for(const s of m.d||[]){if(s[0]==="c")rope+=LN([s[1],s[2]],H,1.6,IRON);if(s[0]==="s")rope+=LN([s[1],s[2]],H,2.6,IRON);if(s[0]==="f")rope+=LN([s[1],s[2]],foot,2.6,IRON)}
  const g=m.hip?gearAt([+hip[0].toFixed(1),+(hip[1]-20).toFixed(1)],e.prop):gearAt(H,e.prop);
  return o+near+rope+(e.prop==="bar"?g+B.s:B.s+g)}
-document.body.insertAdjacentHTML("afterbegin",`<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>${[["sk","--p1","--p2","--p3"],["skf","--f1","--f1","--f2"]].map(([i,a,b,c])=>`<linearGradient id="${i}" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="-11" y2="11"><stop style="stop-color:var(${a})"/><stop offset=".5" style="stop-color:var(${b})"/><stop offset="1" style="stop-color:var(${c})"/></linearGradient>`).join("")}<linearGradient id="skv" x1="1" x2="0"><stop style="stop-color:var(--p1)"/><stop offset=".6" style="stop-color:var(--p2)"/><stop offset="1" style="stop-color:var(--p3)"/></linearGradient><linearGradient id="skn"><stop style="stop-color:var(--p1)"/><stop offset=".45" style="stop-color:var(--p3)"/><stop offset="1" style="stop-color:var(--p2)"/></linearGradient><linearGradient id="hot" x2="0" y2="1"><stop stop-color="#c90a16"/><stop offset="1" stop-color="#ff5257"/></linearGradient><linearGradient id="hot2" x2="0" y2="1"><stop stop-color="#8d1019"/><stop offset="1" stop-color="#c4353b"/></linearGradient><linearGradient id="tissu" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="-12" y2="12"><stop stop-color="#141414"/><stop offset="1" stop-color="#3a3a3a"/></linearGradient><linearGradient id="cuir" x2="0" y2="1"><stop stop-color="#4b4b4b"/><stop offset="1" stop-color="#262626"/></linearGradient><radialGradient id="fonte" cx=".35" cy=".3"><stop stop-color="#5c5c5c"/><stop offset="1" stop-color="#1e1e1e"/></radialGradient></defs></svg>`);
 /* cadrage serré autour du mouvement, même format pour tous */
 const BOX={};function cadre(e){if(BOX[e.mv])return BOX[e.mv];const m=MV[e.mv],X=[],Y=[164],p=(x,y,q=12)=>{X.push(x-q,x+q);Y.push(y-q)};
- for(const n of[m.a,m.b])if(m.v==="f"){p(120+n[1],n[2],20);p(120-n[1],n[2],20);p(120,n[0]-TO-24)}else{const a=n[2]*Math.PI/180;p(n[0],n[1],14);p(n[0]+Math.cos(a)*(TO+30),n[1]+Math.sin(a)*(TO+30),14);p(n[3],n[4],20);p(n[5],n[6],16);if(m.a[7])p(n[7],n[8]);if(m.a[9])p(n[9],n[10],16)}
+ for(const n of[m.a,m.b])if(m.v==="f"){p(120+n[1],n[2],20);p(120-n[1],n[2],20);p(120,n[0]-TO-36)}else{const a=n[2]*Math.PI/180;p(n[0],n[1],14);p(n[0]+Math.cos(a)*(TO+30),n[1]+Math.sin(a)*(TO+30),21);p(n[3],n[4],20);p(n[5],n[6],16);if(m.a[7])p(n[7],n[8]);if(m.a[9])p(n[9],n[10],16)}
  for(const s of m.d||[])if(s[0]==="r")X.push(s[1]-3,s[1]+s[3]+3);
  const x0=Math.min(...X),x1=Math.max(...X),y1=168,y0=Math.min(...Y),k=240/204,h=Math.max(y1-y0,(x1-x0)/k,132),w=h*k;return BOX[e.mv]=[(x0+x1-w)/2,y1-h,w,h].map(v=>v.toFixed(1)).join(" ")}
 const FIGS=new Map();/* les figures fixes ne sont dessinées qu'une fois */
 const svgFig=(e,t,live)=>{const k=live?"":e.id+t+coiffe();let h=k&&FIGS.get(k);if(!h){h=dessinFig(e,t,live);if(k)FIGS.set(k,h)}return h};
-const dessinFig=(e,t,live)=>`<svg class="fig" viewBox="${cadre(e)}" stroke-linecap="round" role="img" aria-label="Démonstration : ${e.nom}"${live?` data-fig="${e.id}"`:""}><line x1="-60" x2="300" y1="162" y2="162" stroke="#3a3a3a" stroke-width="2"/><ellipse cx="120" cy="162" rx="78" ry="3" fill="#000" opacity=".35"/><g>${figure(e,t)}</g></svg>`;
+const dessinFig=(e,t,live)=>`<svg class="fig" viewBox="${cadre(e)}" stroke-linecap="round" role="img" aria-label="Démonstration : ${e.nom}"${live?` data-fig="${e.id}"`:""}><line x1="-60" x2="300" y1="162" y2="162" stroke="#cfc9c6" stroke-width="2"/><g>${figure(e,t)}</g></svg>`;
 const CALM=matchMedia("(prefers-reduced-motion: reduce)").matches;let lastF=0;
 function animate(ts){if(ts-lastF>32){lastF=ts;const t=(1-Math.cos(ts/2600*2*Math.PI))/2;const id=i=>document.getElementById(i),ou=!id("shade").hidden?id("sheet"):!id("play").hidden?id("play"):document;/* seul l'écran visible est animé */for(const s of ou.querySelectorAll("svg[data-fig]")){const r=s.getBoundingClientRect();if(r.bottom>0&&r.top<innerHeight)s.lastElementChild.innerHTML=figure(XID[s.dataset.fig],t)}}requestAnimationFrame(animate)}
 if(!CALM)requestAnimationFrame(animate);

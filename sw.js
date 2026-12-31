@@ -1,5 +1,5 @@
 /* Garde l'appli sur le téléphone pour l'ouvrir sans réseau. Une nouvelle version remplace l'ancienne en entier. */
-const V="coach-7fbd213330",F=["index.html", "data.js", "rig.js", "app.js", "installe.js", "zxing.js", "montserrat.woff2", "playfair.woff2", "manifest.webmanifest", "icon-180.png", "icon-192.png", "icon-512.png"];
+const V="coach-46fb9fa709",F=["index.html", "data.js", "rig.js", "app.js", "installe.js", "zxing.js", "montserrat.woff2", "playfair.woff2", "manifest.webmanifest", "icon-180.png", "icon-192.png", "icon-512.png"];
 addEventListener("install",e=>e.waitUntil(caches.open(V).then(c=>c.addAll(["./",...F].map(f=>new Request(f,{cache:"reload"})))).then(()=>skipWaiting())));
 addEventListener("activate",e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith("coach-")&&x!==V).map(x=>caches.delete(x)))).then(()=>clients.claim())));
 addEventListener("fetch",e=>{const u=new URL(e.request.url);if(e.request.method!=="GET"||u.origin!==location.origin)return;e.respondWith(caches.open(V).then(c=>c.match(e.request,{ignoreSearch:true})).then(r=>r||fetch(e.request)))});
